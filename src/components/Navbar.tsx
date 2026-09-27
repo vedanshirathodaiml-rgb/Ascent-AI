@@ -5,7 +5,11 @@ import {
   Briefcase, 
   TrendingUp, 
   Bot, 
-  SlidersHorizontal
+  SlidersHorizontal,
+  Bell,
+  Sun,
+  Moon,
+  LogOut
 } from 'lucide-react';
 import { StudentProfile } from '../types';
 
@@ -17,6 +21,12 @@ interface NavbarProps {
   onToggleAIChat: () => void;
   isAIChatOpen: boolean;
   overallReadiness: number;
+  unreadNotificationCount?: number;
+  onToggleNotifications?: () => void;
+  isNotificationsOpen?: boolean;
+  isDarkMode?: boolean;
+  onToggleDarkMode?: () => void;
+  onLogout?: () => void;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -26,7 +36,13 @@ export const Navbar: React.FC<NavbarProps> = ({
   onOpenProfile,
   onToggleAIChat,
   isAIChatOpen,
-  overallReadiness
+  overallReadiness,
+  unreadNotificationCount = 0,
+  onToggleNotifications,
+  isNotificationsOpen = false,
+  isDarkMode = false,
+  onToggleDarkMode,
+  onLogout
 }) => {
   return (
     <header className="sticky top-0 z-40 bg-[#f8f7f4]/95 backdrop-blur-md border-b border-[rgba(26,26,28,0.08)] text-[#1a1a1c] transition-colors">
@@ -103,7 +119,43 @@ export const Navbar: React.FC<NavbarProps> = ({
           </nav>
 
           {/* User Profile Chip from Variation 3 */}
-          <div className="flex items-center space-x-3 sm:space-x-4">
+          <div className="flex items-center space-x-2 sm:space-x-3">
+            {/* Dark Mode Toggle Button */}
+            {onToggleDarkMode && (
+              <button
+                type="button"
+                onClick={onToggleDarkMode}
+                className="p-2 rounded-full border border-black/[0.08] bg-white hover:bg-black/[0.03] text-[#1a1a1c] transition-all shadow-2xs group"
+                title={isDarkMode ? 'Switch to Warm Editorial Light Mode' : 'Switch to Focused Night Dark Mode'}
+                aria-label="Toggle dark mode"
+              >
+                {isDarkMode ? (
+                  <Sun className="w-4 h-4 text-amber-400 group-hover:rotate-45 transition-transform" />
+                ) : (
+                  <Moon className="w-4 h-4 text-[#1a1a1c] group-hover:-rotate-12 transition-transform" />
+                )}
+              </button>
+            )}
+
+            {/* Notification Bell Button */}
+            <button
+              type="button"
+              onClick={onToggleNotifications}
+              className={`relative p-2 rounded-full border transition-all ${
+                isNotificationsOpen
+                  ? 'bg-[#5c4ad1] text-white border-[#5c4ad1] shadow-xs'
+                  : 'bg-white hover:bg-black/[0.03] text-[#1a1a1c] border-black/[0.08]'
+              }`}
+              title="Notifications & Daily Progress Alerts"
+            >
+              <Bell className={`w-4 h-4 ${isNotificationsOpen ? 'text-white' : 'text-[#1a1a1c]'}`} />
+              {unreadNotificationCount > 0 && (
+                <span className="absolute -top-1 -right-1 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-rose-600 text-[9px] font-bold text-white shadow-xs animate-bounce">
+                  {unreadNotificationCount}
+                </span>
+              )}
+            </button>
+
             {/* AI Advisor Button */}
             <button
               onClick={onToggleAIChat}
@@ -140,6 +192,19 @@ export const Navbar: React.FC<NavbarProps> = ({
                 className="w-10 h-10 rounded-full object-cover ring-2 ring-black/5 group-hover:ring-[#5c4ad1]/40 transition-all shadow-2xs"
               />
             </button>
+
+            {/* Logout Button (Requirement 8) */}
+            {onLogout && (
+              <button
+                type="button"
+                onClick={onLogout}
+                className="p-2 rounded-xl text-[#66666e] hover:text-rose-600 hover:bg-rose-50 border border-black/[0.08] hover:border-rose-200 transition-all shadow-2xs"
+                title="Log out of AscentAI"
+                aria-label="Log out"
+              >
+                <LogOut className="w-4 h-4" />
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -182,6 +247,16 @@ export const Navbar: React.FC<NavbarProps> = ({
           <TrendingUp className="w-4 h-4" />
           <span>Track</span>
         </button>
+        {onLogout && (
+          <button
+            onClick={onLogout}
+            className="flex flex-col items-center space-y-0.5 py-1 px-2 text-xs font-medium text-rose-600 hover:text-rose-700"
+            title="Log out"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Logout</span>
+          </button>
+        )}
       </div>
     </header>
   );

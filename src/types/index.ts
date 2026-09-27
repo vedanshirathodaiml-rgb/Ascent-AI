@@ -206,3 +206,34 @@ export interface AchievementBadge {
   unlockedAt?: string;
   progressPercent: number;
 }
+
+export type NotificationType = 'daily_progress' | 'streak_alert' | 'milestone' | 'mentor' | 'system';
+
+export interface AppNotification {
+  id: string;
+  type: NotificationType;
+  title: string;
+  message: string;
+  timestamp: string;
+  read: boolean;
+  actionLabel?: string;
+  actionType?: 'log_progress' | 'view_roadmap' | 'view_mentors';
+  urgent?: boolean;
+}
+
+export interface NotificationSettings {
+  dailyReminderEnabled: boolean;
+  reminderTime: string; // e.g. "20:00"
+  browserPushEnabled: boolean;
+  soundAlerts: boolean;
+}
+
+export interface AuthUser {
+  id: string;
+  name: string;
+  email: string;
+  avatar?: string;
+  createdAt: string;
+}
+
+
