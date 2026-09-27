@@ -1,0 +1,6 @@
+{
+  "name": "Ascent - Student Career Guidance & Mentorship Network",
+  "description": "Connect students with industry mentors, generate personalized career roadmaps based on branch and skills, discover internships, and track skill readiness.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,122 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f8f7f4;
+  --ink: #1a1a1c;
+  --accent: #5c4ad1;
+  --ink-muted: #66666e;
+  --border: rgba(26, 26, 28, 0.08);
+  --border-strong: rgba(26, 26, 28, 0.16);
+  --card-bg: #ffffff;
+}
+
+@theme {
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-sans: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'Geist Mono', monospace;
+  --color-paper: #f8f7f4;
+  --color-ink: #1a1a1c;
+  --color-ink-muted: #66666e;
+  --color-editorial-accent: #5c4ad1;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: 'Geist', sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.font-serif {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.font-mono-tag {
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.brand-editorial {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 2rem;
+  font-style: italic;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.streak-chip-editorial {
+  background: #fef3c7;
+  color: #92400e;
+  padding: 0.4rem 0.9rem;
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: 0.8rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid rgba(245, 158, 11, 0.2);
+}
+
+.btn-solid-editorial {
+  background: var(--ink);
+  color: #ffffff;
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-solid-editorial:hover {
+  background: #2e2e32;
+  border-color: #2e2e32;
+}
+
+.btn-outline-editorial {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-outline-editorial:hover {
+  background: rgba(26, 26, 28, 0.04);
+}
+
+.mono {
+  font-family: 'Geist Mono', monospace;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  opacity: 0.7;
+}
+
+.card-editorial {
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 1rem;
+  transition: all 0.2s ease;
+}
+
+.card-editorial:hover {
+  border-color: rgba(92, 74, 209, 0.3);
+}
+
+.m-avatar-editorial {
+  filter: grayscale(1);
+  transition: filter 0.3s ease;
+}
+
+.m-avatar-editorial:hover,
+.mentor-item-card:hover .m-avatar-editorial {
+  filter: grayscale(0);
+}
