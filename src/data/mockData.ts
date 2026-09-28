@@ -8,10 +8,49 @@ import {
   MentorshipSession 
 } from '../types';
 
+export const EMPTY_STUDENT_PROFILE: StudentProfile = {
+  id: 'new-student',
+  name: '',
+  email: '',
+  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
+  college: '',
+  bio: '',
+  course: '',
+  branch: '',
+  currentYear: '',
+  targetGraduationYear: new Date().getFullYear() + 2,
+  cgpa: '',
+  currentSkills: [],
+  programmingLanguages: [],
+  dsaLevel: 'Beginner',
+  aimlLevel: 'None',
+  projectCount: 0,
+  projects: [],
+  hasInternshipExperience: false,
+  internshipCount: 0,
+  internshipsList: [],
+  certifications: [],
+  communicationProfile: {
+    presentationExperience: 'None',
+    publicSpeakingExperience: 'None',
+    mockInterviewExperience: 'None',
+    selfAssessment: 'Beginner'
+  },
+  targetRole: '',
+  preferredIndustry: '',
+  targetCompanies: [],
+  weeklyHours: 12,
+  targetTimelineMonths: 6,
+  careerGoalNote: '',
+  streakDays: 0,
+  totalStudyHours: 0,
+  lastStudiedDate: undefined
+};
+
 export const INITIAL_STUDENT_PROFILE: StudentProfile = {
   id: 'student-1',
-  name: 'Vedanshi Rathod',
-  email: 'vedanshi.rathod.aiml@gmail.com',
+  name: 'Mr Bean',
+  email: 'mr.bean@university.edu',
   avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80',
   
   // 1. Academic Information
@@ -42,14 +81,14 @@ export const INITIAL_STUDENT_PROFILE: StudentProfile = {
       title: 'Multimodal Medical Diagnosis Assistant',
       description: 'Built a lightweight vision-language classifier using PyTorch and FastAPI to analyze chest X-ray scans with Grad-CAM visual heatmaps.',
       technologies: ['Python', 'PyTorch', 'FastAPI', 'OpenCV'],
-      link: 'https://github.com/vedanshi/medical-ai-diagnosis'
+      link: 'https://github.com/mrbean/medical-ai-diagnosis'
     },
     {
       id: 'proj-2',
       title: 'Automated Student Career Roadmap Synthesizer',
       description: 'End-to-end web service integrating Gemini API and vector embeddings for personalized tech syllabus generation.',
       technologies: ['TypeScript', 'React', 'Node.js', 'Google GenAI'],
-      link: 'https://github.com/vedanshi/ascent-career-ai'
+      link: 'https://github.com/mrbean/ascent-career-ai'
     }
   ],
 
@@ -137,6 +176,20 @@ export const POPULAR_SKILL_SUGGESTIONS = [
   'Data Structures & Algorithms', 'C++', 'Java', 'Figma', 'System Design',
   'REST APIs', 'FastAPI', 'Pandas', 'NumPy', 'Tailwind CSS', 'GraphQL'
 ];
+
+export const EMPTY_CAREER_ROADMAP: CareerRoadmap = {
+  id: 'roadmap-empty',
+  targetRole: 'Career Aspirant',
+  course: 'Your Degree',
+  branch: 'Your Major',
+  createdAt: new Date().toISOString(),
+  readinessScore: 0,
+  estimatedTimeToReadyMonths: 6,
+  summary: 'Complete your student profile credentials to generate your personalized step-by-step career curriculum and readiness milestones.',
+  skillGaps: ['Add your skills and select a target role to analyze gaps'],
+  recommendedCertifications: [],
+  phases: []
+};
 
 export const INITIAL_ROADMAP: CareerRoadmap = {
   id: 'roadmap-aiml-1',

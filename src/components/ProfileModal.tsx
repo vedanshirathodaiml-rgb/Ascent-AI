@@ -34,7 +34,7 @@ import {
 import { POPULAR_BRANCHES, POPULAR_TARGET_ROLES, POPULAR_SKILL_SUGGESTIONS } from '../data/mockData';
 
 const AVATAR_PRESETS = [
-  { label: 'Vedanshi (Default)', url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80' },
+  { label: 'Mr Bean (Default)', url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop&q=80' },
   { label: 'Alex (Engineer)', url: 'https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150&auto=format&fit=crop&q=80' },
   { label: 'Priya (Developer)', url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80' },
   { label: 'Marcus (Analyst)', url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&auto=format&fit=crop&q=80' },
@@ -71,45 +71,68 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
 }) => {
   const [formData, setFormData] = useState<StudentProfile>(() => ({
     ...profile,
-    name: profile.name || 'Vedanshi Rathod',
-    email: profile.email || 'vedanshi.rathod.aiml@gmail.com',
+    name: profile.name || '',
+    email: profile.email || '',
     avatar: profile.avatar || AVATAR_PRESETS[0].url,
-    college: profile.college || 'Engineering & Technology University',
+    college: profile.college || '',
     bio: profile.bio || '',
-    cgpa: profile.cgpa || '8.5 / 10',
-    programmingLanguages: profile.programmingLanguages || ['Python', 'C++'],
-    dsaLevel: profile.dsaLevel || 'Intermediate',
-    aimlLevel: profile.aimlLevel || 'Intermediate',
-    projectCount: profile.projectCount ?? (profile.projects?.length || 2),
-    projects: profile.projects || [
-      {
-        id: 'proj-1',
-        title: 'Full Stack Application',
-        description: 'Built interactive dashboard with authentication, database indexing, and REST APIs.',
-        technologies: ['React', 'TypeScript', 'Node.js', 'PostgreSQL'],
-        link: 'https://github.com/student/project'
-      }
-    ],
+    course: profile.course || '',
+    branch: profile.branch || '',
+    currentYear: profile.currentYear || '',
+    cgpa: profile.cgpa || '',
+    targetRole: profile.targetRole || '',
+    preferredIndustry: profile.preferredIndustry || '',
+    programmingLanguages: profile.programmingLanguages || [],
+    dsaLevel: profile.dsaLevel || 'Beginner',
+    aimlLevel: profile.aimlLevel || 'None',
+    projectCount: profile.projectCount ?? (profile.projects?.length || 0),
+    projects: profile.projects || [],
     hasInternshipExperience: profile.hasInternshipExperience ?? false,
     internshipCount: profile.internshipCount ?? (profile.internshipsList?.length || 0),
     internshipsList: profile.internshipsList || [],
-    certifications: profile.certifications || [
-      {
-        id: 'cert-1',
-        name: 'Cloud Practitioner / Developer Cert',
-        issuingOrganization: 'Coursera / AWS',
-        domain: 'Cloud Infrastructure',
-        status: 'Completed'
-      }
-    ],
+    certifications: profile.certifications || [],
     communicationProfile: profile.communicationProfile || {
-      presentationExperience: 'Some',
-      publicSpeakingExperience: 'Some',
-      mockInterviewExperience: 'Some',
-      selfAssessment: 'Intermediate'
-    },
-    preferredIndustry: profile.preferredIndustry || 'Artificial Intelligence & Robotics'
+      presentationExperience: 'None',
+      publicSpeakingExperience: 'None',
+      mockInterviewExperience: 'None',
+      selfAssessment: 'Beginner'
+    }
   }));
+
+  // Re-sync with incoming profile when modal opens or profile changes
+  React.useEffect(() => {
+    if (isOpen) {
+      setFormData({
+        ...profile,
+        name: profile.name || '',
+        email: profile.email || '',
+        avatar: profile.avatar || AVATAR_PRESETS[0].url,
+        college: profile.college || '',
+        bio: profile.bio || '',
+        course: profile.course || '',
+        branch: profile.branch || '',
+        currentYear: profile.currentYear || '',
+        cgpa: profile.cgpa || '',
+        targetRole: profile.targetRole || '',
+        preferredIndustry: profile.preferredIndustry || '',
+        programmingLanguages: profile.programmingLanguages || [],
+        dsaLevel: profile.dsaLevel || 'Beginner',
+        aimlLevel: profile.aimlLevel || 'None',
+        projectCount: profile.projectCount ?? (profile.projects?.length || 0),
+        projects: profile.projects || [],
+        hasInternshipExperience: profile.hasInternshipExperience ?? false,
+        internshipCount: profile.internshipCount ?? (profile.internshipsList?.length || 0),
+        internshipsList: profile.internshipsList || [],
+        certifications: profile.certifications || [],
+        communicationProfile: profile.communicationProfile || {
+          presentationExperience: 'None',
+          publicSpeakingExperience: 'None',
+          mockInterviewExperience: 'None',
+          selfAssessment: 'Beginner'
+        }
+      });
+    }
+  }, [isOpen, profile]);
 
   const [activeSection, setActiveSection] = useState<'all' | 'personal' | 'academic' | 'tech' | 'projects' | 'internships' | 'certs' | 'comm' | 'career'>('all');
   const [newSkillName, setNewSkillName] = useState('');
@@ -577,7 +600,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                     value={formData.name}
                     onChange={e => setFormData({ ...formData, name: e.target.value })}
                     required
-                    placeholder="e.g. Vedanshi Rathod"
+                    placeholder="e.g. Mr Bean"
                     className="w-full bg-white border border-[rgba(26,26,28,0.12)] rounded-lg px-3 py-2 text-xs text-[#1a1a1c] focus:outline-none focus:border-[#5c4ad1]"
                   />
                 </div>

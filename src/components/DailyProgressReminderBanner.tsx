@@ -35,11 +35,19 @@ export const DailyProgressReminderBanner: React.FC<DailyProgressReminderBannerPr
               Daily Progress Reminder:
             </span>
             <span className="text-amber-900 leading-normal">
-              You haven&apos;t uploaded today&apos;s learning progress yet. Don&apos;t let your{' '}
-              <strong className="font-semibold text-amber-950 font-mono">
-                {profile.streakDays}-day streak
-              </strong>{' '}
-              break!
+              {profile.streakDays > 0 ? (
+                <>
+                  You haven&apos;t uploaded today&apos;s learning progress yet. Don&apos;t let your{' '}
+                  <strong className="font-semibold text-amber-950 font-mono">
+                    {profile.streakDays}-day streak
+                  </strong>{' '}
+                  break!
+                </>
+              ) : (
+                <>
+                  Log today&apos;s study progress to start your daily learning streak and track milestone hours!
+                </>
+              )}
             </span>
           </div>
         </div>

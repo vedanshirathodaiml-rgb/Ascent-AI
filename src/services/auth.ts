@@ -1,5 +1,5 @@
-import { AuthUser, StudentProfile } from '../types';
-import { INITIAL_STUDENT_PROFILE } from '../data/mockData';
+import { AuthUser, StudentProfile, CareerRoadmap } from '../types';
+import { INITIAL_STUDENT_PROFILE, EMPTY_STUDENT_PROFILE, INITIAL_ROADMAP, EMPTY_CAREER_ROADMAP } from '../data/mockData';
 
 export interface StoredUserAccount extends AuthUser {
   passwordHash: string;
@@ -30,11 +30,36 @@ export async function hashPassword(password: string): Promise<string> {
 
 // Seed default accounts if empty
 export async function initializePrototypeUsers(): Promise<StoredUserAccount[]> {
+  const defaultPasswordHash = await hashPassword('Password123!');
   const existing = localStorage.getItem(STORAGE_USERS_KEY);
   if (existing) {
     try {
-      const parsed = JSON.parse(existing);
+      const parsed: StoredUserAccount[] = JSON.parse(existing);
       if (Array.isArray(parsed) && parsed.length > 0) {
+        // Upgrade any existing demo user if needed
+        let upgraded = false;
+        parsed.forEach(u => {
+          if (u.id === 'usr-vedanshi-1' || u.email === 'vedanshi.rathod.aiml@gmail.com' || u.name === 'Vedanshi Rathod') {
+            u.id = 'usr-bean-1';
+            u.name = 'Mr Bean';
+            u.email = 'mr.bean@university.edu';
+            upgraded = true;
+          }
+        });
+        if (upgraded) {
+          localStorage.setItem(STORAGE_USERS_KEY, JSON.stringify(parsed));
+          // If active user is the old demo user, upgrade session user as well
+          const active = getActiveSessionUser();
+          if (active && (active.id === 'usr-vedanshi-1' || active.name === 'Vedanshi Rathod' || active.email === 'vedanshi.rathod.aiml@gmail.com')) {
+            const upgradedActive: AuthUser = {
+              ...active,
+              id: 'usr-bean-1',
+              name: 'Mr Bean',
+              email: 'mr.bean@university.edu'
+            };
+            setActiveSessionUser(upgradedActive);
+          }
+        }
         return parsed;
       }
     } catch {
@@ -43,12 +68,11 @@ export async function initializePrototypeUsers(): Promise<StoredUserAccount[]> {
   }
 
   // Pre-seed demo student account
-  const defaultPasswordHash = await hashPassword('Password123!');
   const initialUsers: StoredUserAccount[] = [
     {
-      id: 'usr-vedanshi-1',
-      name: 'Vedanshi Rathod',
-      email: 'vedanshi.rathod.aiml@gmail.com',
+      id: 'usr-bean-1',
+      name: 'Mr Bean',
+      email: 'mr.bean@university.edu',
       avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80',
       passwordHash: defaultPasswordHash,
       createdAt: new Date().toISOString()
@@ -102,6 +126,14 @@ export function getUserProfileStorageKey(userId: string): string {
   return `ascent_profile_user_${userId}`;
 }
 
+export function getUserRoadmapStorageKey(userId: string): string {
+  return `ascent_roadmap_user_${userId}`;
+}
+
+export function isDemoSeedUser(userId: string): boolean {
+  return userId === 'usr-bean-1' || userId === 'usr-vedanshi-1' || userId === 'usr-alex-2';
+}
+
 export function loadUserProfileForUser(user: AuthUser): StudentProfile {
   const userKey = getUserProfileStorageKey(user.id);
   const saved = localStorage.getItem(userKey);
@@ -113,15 +145,51 @@ export function loadUserProfileForUser(user: AuthUser): StudentProfile {
     }
   }
 
-  // If first time for this user, clone default with their name and email
-  const baseProfile = { ...INITIAL_STUDENT_PROFILE };
-  baseProfile.name = user.name;
-  baseProfile.email = user.email;
-  if (user.avatar) {
-    baseProfile.avatar = user.avatar;
+  // If this is a pre-seeded demo user (Vedanshi), load the pre-populated demo profile
+  if (isDemoSeedUser(user.id)) {
+    const baseProfile = { ...INITIAL_STUDENT_PROFILE };
+    baseProfile.id = user.id;
+    baseProfile.name = user.name;
+    baseProfile.email = user.email;
+    if (user.avatar) {
+      baseProfile.avatar = user.avatar;
+    }
+    localStorage.setItem(userKey, JSON.stringify(baseProfile));
+    return baseProfile;
   }
-  localStorage.setItem(userKey, JSON.stringify(baseProfile));
-  return baseProfile;
+
+  // FOR ALL NEWLY REGISTERED USERS:
+  // All fields are completely empty and clean, requiring the student to fill in their credentials
+  const cleanProfile: StudentProfile = {
+    ...EMPTY_STUDENT_PROFILE,
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    avatar: user.avatar || `https://api.dicebear.com/7.x/notionists/svg?seed=${encodeURIComponent(user.name)}&backgroundColor=e6e6fa`,
+    course: '',
+    branch: '',
+    currentYear: '',
+    college: '',
+    bio: '',
+    cgpa: '',
+    targetRole: '',
+    preferredIndustry: '',
+    careerGoalNote: '',
+    currentSkills: [],
+    programmingLanguages: [],
+    projects: [],
+    projectCount: 0,
+    hasInternshipExperience: false,
+    internshipsList: [],
+    internshipCount: 0,
+    certifications: [],
+    streakDays: 0,
+    totalStudyHours: 0,
+    lastStudiedDate: undefined
+  };
+
+  localStorage.setItem(userKey, JSON.stringify(cleanProfile));
+  return cleanProfile;
 }
 
 export function saveUserProfileForUser(userId: string, profile: StudentProfile): void {
@@ -129,6 +197,39 @@ export function saveUserProfileForUser(userId: string, profile: StudentProfile):
   localStorage.setItem(userKey, JSON.stringify(profile));
   // also sync general key for backward compatibility
   localStorage.setItem('ascent_student_profile', JSON.stringify(profile));
+}
+
+export function loadUserRoadmapForUser(user: AuthUser): CareerRoadmap {
+  const roadmapKey = getUserRoadmapStorageKey(user.id);
+  const saved = localStorage.getItem(roadmapKey);
+  if (saved) {
+    try {
+      return JSON.parse(saved);
+    } catch {
+      // fallback
+    }
+  }
+
+  // Pre-seeded demo user gets pre-populated roadmap
+  if (isDemoSeedUser(user.id)) {
+    localStorage.setItem(roadmapKey, JSON.stringify(INITIAL_ROADMAP));
+    return INITIAL_ROADMAP;
+  }
+
+  // Newly registered users start with an empty roadmap ready to be synthesized once they fill their credentials
+  const emptyRoadmap: CareerRoadmap = {
+    ...EMPTY_CAREER_ROADMAP,
+    id: `roadmap-${user.id}`,
+    createdAt: new Date().toISOString()
+  };
+  localStorage.setItem(roadmapKey, JSON.stringify(emptyRoadmap));
+  return emptyRoadmap;
+}
+
+export function saveUserRoadmapForUser(userId: string, roadmap: CareerRoadmap): void {
+  const roadmapKey = getUserRoadmapStorageKey(userId);
+  localStorage.setItem(roadmapKey, JSON.stringify(roadmap));
+  localStorage.setItem('ascent_career_roadmap', JSON.stringify(roadmap));
 }
 
 // Validation helpers

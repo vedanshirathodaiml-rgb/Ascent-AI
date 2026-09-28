@@ -306,12 +306,12 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                   <div className="space-y-1.5">
                     <button
                       type="button"
-                      onClick={() => handleFillDemo('vedanshi.rathod.aiml@gmail.com', 'Password123!')}
+                      onClick={() => handleFillDemo('mr.bean@university.edu', 'Password123!')}
                       className="w-full text-left p-2 rounded-lg bg-[#f8f7f4] hover:bg-[#eceae4] border border-[rgba(26,26,28,0.08)] text-[11px] text-[#1a1a1c] transition-colors flex items-center justify-between group"
                     >
                       <div>
-                        <strong className="block font-medium text-[#1a1a1c]">Demo: Vedanshi Rathod</strong>
-                        <span className="text-[10px] text-[#66666e]">vedanshi.rathod.aiml@gmail.com</span>
+                        <strong className="block font-medium text-[#1a1a1c]">Demo: Mr Bean</strong>
+                        <span className="text-[10px] text-[#66666e]">mr.bean@university.edu</span>
                       </div>
                       <span className="text-[10px] text-[#5c4ad1] font-semibold opacity-0 group-hover:opacity-100 transition-opacity">
                         Fill credentials →
@@ -352,7 +352,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({
                       type="text"
                       value={name}
                       onChange={e => setName(e.target.value)}
-                      placeholder="e.g. Vedanshi Rathod"
+                      placeholder="e.g. Mr Bean"
                       required
                       className="w-full bg-[#f8f7f4] border border-[rgba(26,26,28,0.12)] rounded-xl pl-9 pr-3 py-2 text-xs text-[#1a1a1c] placeholder:text-[#a0a0a8] focus:outline-none focus:border-[#5c4ad1]"
                     />

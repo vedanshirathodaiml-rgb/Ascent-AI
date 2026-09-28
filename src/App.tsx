@@ -11,6 +11,7 @@ import { NotificationCenter } from './components/NotificationCenter';
 import { DailyProgressReminderBanner } from './components/DailyProgressReminderBanner';
 import { LogStudySessionModal } from './components/LogStudySessionModal';
 import { AuthScreen } from './components/AuthScreen';
+import { AITaskExplainerModal } from './components/AITaskExplainerModal';
 import { 
   INITIAL_STUDENT_PROFILE, 
   INITIAL_ROADMAP, 
@@ -38,7 +39,9 @@ import {
   getActiveSessionUser, 
   setActiveSessionUser, 
   loadUserProfileForUser, 
-  saveUserProfileForUser 
+  saveUserProfileForUser,
+  loadUserRoadmapForUser,
+  saveUserRoadmapForUser
 } from './services/auth';
 
 const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
@@ -77,16 +80,30 @@ export default function App() {
   const [profile, setProfile] = useState<StudentProfile>(() => {
     const active = getActiveSessionUser();
     if (active) {
-      return loadUserProfileForUser(active);
+      const p = loadUserProfileForUser(active);
+      if (p.name === 'Vedanshi Rathod') {
+        p.name = 'Mr Bean';
+      }
+      return p;
     }
     const saved = localStorage.getItem('ascent_student_profile');
     if (saved) {
-      try { return JSON.parse(saved); } catch (e) { /* ignore */ }
+      try { 
+        const parsed = JSON.parse(saved); 
+        if (parsed.name === 'Vedanshi Rathod') {
+          parsed.name = 'Mr Bean';
+        }
+        return parsed;
+      } catch (e) { /* ignore */ }
     }
     return INITIAL_STUDENT_PROFILE;
   });
 
   const [roadmap, setRoadmap] = useState<CareerRoadmap>(() => {
+    const active = getActiveSessionUser();
+    if (active) {
+      return loadUserRoadmapForUser(active);
+    }
     const saved = localStorage.getItem('ascent_career_roadmap');
     if (saved) {
       try { return JSON.parse(saved); } catch (e) { /* ignore */ }
@@ -162,6 +179,9 @@ export default function App() {
   const [bookingMentor, setBookingMentor] = useState<NetworkConnection | null>(null);
   const [isGeneratingRoadmap, setIsGeneratingRoadmap] = useState(false);
 
+  // Task Explainer Modal
+  const [explainingTask, setExplainingTask] = useState<string | null>(null);
+
   // Dark Mode Theme State
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
     const saved = localStorage.getItem('ascent_theme');
@@ -197,8 +217,12 @@ export default function App() {
   }, [profile, currentUser]);
 
   useEffect(() => {
-    localStorage.setItem('ascent_career_roadmap', JSON.stringify(roadmap));
-  }, [roadmap]);
+    if (currentUser) {
+      saveUserRoadmapForUser(currentUser.id, roadmap);
+    } else {
+      localStorage.setItem('ascent_career_roadmap', JSON.stringify(roadmap));
+    }
+  }, [roadmap, currentUser]);
 
   useEffect(() => {
     localStorage.setItem('ascent_connections', JSON.stringify(connections));
@@ -523,7 +547,18 @@ export default function App() {
   const handleLoginSuccess = (user: AuthUser) => {
     setCurrentUser(user);
     const userProfile = loadUserProfileForUser(user);
+    const userRoadmap = loadUserRoadmapForUser(user);
     setProfile(userProfile);
+    setRoadmap(userRoadmap);
+
+    // If new user with empty credentials, automatically prompt the profile modal so they can fill their info
+    const isProfileEmpty = !userProfile.branch || !userProfile.targetRole || userProfile.currentSkills.length === 0;
+    if (isProfileEmpty) {
+      setTimeout(() => {
+        setIsProfileModalOpen(true);
+      }, 300);
+    }
+
     triggerConfetti();
   };
 
@@ -581,6 +616,7 @@ export default function App() {
             onOpenProfile={() => setIsProfileModalOpen(true)}
             onAskAI={handleAskAI}
             onNavigateTab={setActiveTab}
+            onExplainTask={(taskTitle) => setExplainingTask(taskTitle)}
           />
         )}
 
@@ -645,6 +681,16 @@ export default function App() {
         }}
         profile={profile}
         initialQuestion={aiChatInitialQuestion}
+      />
+
+      {/* AI Task Explainer & Sprint Roadmap Modal */}
+      <AITaskExplainerModal
+        isOpen={Boolean(explainingTask)}
+        onClose={() => setExplainingTask(null)}
+        taskTitle={explainingTask || ''}
+        targetRole={profile.targetRole}
+        studentMajor={profile.branch}
+        onAskAIMentor={handleAskAI}
       />
 
       {/* Notification Center Drawer */}

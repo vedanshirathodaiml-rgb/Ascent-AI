@@ -16,7 +16,16 @@ const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 app.use(express.json());
 
 const apiKey = process.env.GEMINI_API_KEY || '';
-const ai = apiKey ? new GoogleGenAI({ apiKey }) : null;
+const ai = apiKey
+  ? new GoogleGenAI({
+      apiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build'
+        }
+      }
+    })
+  : null;
 
 // Helper to sanitize JSON response from Gemini
 function cleanJsonResponse(text: string): string {
@@ -412,6 +421,272 @@ Make it authentic, respectful of their time, and clear in its ask.`;
     return res.json({
       icebreaker: `Hi ${req.body?.mentorName || 'Mentor'}, I'm an aspiring ${req.body?.studentProfile?.targetRole || 'engineer'} studying ${req.body?.studentProfile?.branch || 'Engineering'}. I'd love to connect and learn from your journey at ${req.body?.mentorCompany || 'your company'}!`
     });
+  }
+});
+
+// API Route: AI Resume & ATS Scanner
+app.post('/api/ai/resume-audit', async (req, res) => {
+  try {
+    const { resumeText, targetRole, studentMajor, currentSkills } = req.body;
+
+    if (!resumeText || resumeText.trim().length < 20) {
+      return res.status(400).json({ error: 'Please provide substantive resume content to analyze.' });
+    }
+
+    if (!ai) {
+      return res.json({
+        atsScore: 74,
+        overallVerdict: `Your resume demonstrates good technical foundation for a ${targetRole || 'Software'} role, but needs stronger quantifiable metrics and standard ATS keyword density.`,
+        strengths: [
+          'Clear technical stack enumeration',
+          'Good foundational computer science background',
+          'Demonstrated project initiative'
+        ],
+        criticalGaps: [
+          'Missing quantifiable metrics (percentages, latency improvements, user counts)',
+          'Needs industry-standard keywords like CI/CD, unit testing, and system design'
+        ],
+        bulletImprovements: [
+          {
+            original: 'Worked on a web application for student management using React and Node.js.',
+            improved: 'Architected full-stack portal with React 19 and Node.js, reducing load times by 38% and supporting 1,200+ active student sessions.',
+            explanation: 'Applied Google XYZ format: Accomplished [X] measured by [Y] by doing [Z].'
+          },
+          {
+            original: 'Responsible for building machine learning model for predictions.',
+            improved: 'Trained XGBoost classification pipeline with 91.4% F1-score, optimizing feature selection to reduce inference latency from 180ms to 42ms.',
+            explanation: 'Added specific model type, objective accuracy metric, and performance benchmark.'
+          }
+        ],
+        recommendedKeywords: ['Docker', 'PostgreSQL', 'CI/CD Pipeline', 'RESTful APIs', 'Jest/Testing', 'System Design']
+      });
+    }
+
+    const prompt = `You are a Principal Engineering Recruiter and ATS (Applicant Tracking System) Technical Auditor.
+Evaluate the following student resume for the target role: "${targetRole || 'Software Engineer'}".
+Student Major: "${studentMajor || 'Computer Science'}"
+Current Skills Listed: "${(currentSkills || []).join(', ')}"
+
+Resume Content:
+${resumeText.slice(0, 4000)}
+
+Audit the resume thoroughly against top tech industry standards (Google, Stripe, Meta hiring bars).
+Return ONLY a valid JSON object matching this exact structure:
+{
+  "atsScore": 78,
+  "overallVerdict": "2-3 sentence candid, executive assessment of their hireability for this specific role.",
+  "strengths": ["Strength 1", "Strength 2", "Strength 3"],
+  "criticalGaps": ["Gap 1 with specific fix", "Gap 2 with specific fix"],
+  "bulletImprovements": [
+    {
+      "original": "A representative weak bullet from their text or typical student mistake",
+      "improved": "High-impact rewrite following Google XYZ formula (Accomplished [X] as measured by [Y], by doing [Z])",
+      "explanation": "Why this change catches a recruiter's eye"
+    }
+  ],
+  "recommendedKeywords": ["Keyword1", "Keyword2", "Keyword3", "Keyword4", "Keyword5", "Keyword6"]
+}`;
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.8-flash',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+        temperature: 0.2
+      }
+    });
+
+    const cleaned = cleanJsonResponse(response.text || '{}');
+    const parsed = JSON.parse(cleaned);
+    return res.json(parsed);
+  } catch (err: any) {
+    console.error('Resume audit error:', err);
+    return res.status(500).json({
+      error: 'Resume audit encountered an error. Please try again with slightly shorter text.'
+    });
+  }
+});
+
+// API Route: AI Mock Interview Simulator
+app.post('/api/ai/mock-interview', async (req, res) => {
+  try {
+    const { targetRole, interviewType, studentAnswer, currentQuestion, history } = req.body;
+
+    if (!ai) {
+      if (!studentAnswer) {
+        return res.json({
+          question: `Let's start your ${interviewType || 'Technical'} interview for ${targetRole || 'Software Engineer'}. Can you explain how you would design an efficient caching strategy for an API that receives 10,000 requests per second with high read skew?`,
+          tip: 'Focus on cache invalidation strategies (TTL vs write-through), LRU eviction, and cache stampede protection.'
+        });
+      } else {
+        return res.json({
+          score: 8,
+          feedback: 'Solid explanation of Redis in-memory storage. You clearly understand hit/miss ratios. To reach senior level, mention distributed cache stampede mitigation (mutex locking or probabilistic early expiration).',
+          modelAnswer: 'A production approach combines a multi-tier cache: local in-process cache (Guava/LRU) for hot keys, backed by distributed Redis clusters with consistent hashing. We prevent cache stampede using probabilistic early expiration (XFetch) or mutex locks during cache miss recalculation.',
+          nextQuestion: 'Great! Moving to concurrency: How does Node.js handle I/O-bound operations under the hood, and what happens when the event loop threadpool is saturated?'
+        });
+      }
+    }
+
+    if (!studentAnswer) {
+      // Generate a new initial interview question
+      const prompt = `You are a Principal Technical Interviewer conducting a realistic mock interview for a university student aiming for: "${targetRole || 'Software Engineer'}".
+Interview Category: "${interviewType || 'Technical & System Design'}".
+
+Generate ONE challenging, realistic interview question suited for an entry-level to mid-level candidate.
+Return ONLY valid JSON:
+{
+  "question": "The interview question statement",
+  "tip": "A quick hint on what interviewers look for (e.g., edge cases, tradeoffs, STAR structure)"
+}`;
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.8-flash',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          temperature: 0.7
+        }
+      });
+
+      const cleaned = cleanJsonResponse(response.text || '{}');
+      return res.json(JSON.parse(cleaned));
+    } else {
+      // Evaluate student answer and produce follow-up
+      const prompt = `You are an elite Staff Engineer and Technical Interviewer evaluating a candidate's response.
+Target Role: "${targetRole || 'Software Engineer'}"
+Interview Type: "${interviewType || 'Technical'}"
+Question Asked: "${currentQuestion}"
+Candidate Answer: "${studentAnswer}"
+
+Evaluate their response with tough but supportive technical rigor.
+Return ONLY valid JSON:
+{
+  "score": 7, // integer out of 10
+  "feedback": "2-3 sentences evaluating technical accuracy, structure, strengths, and what critical aspect they missed.",
+  "modelAnswer": "Concise (60-90 words) exemplar answer demonstrating how an elite candidate would articulate this with crisp terminology and trade-offs.",
+  "nextQuestion": "The next follow-up question or logical deep-dive question based on their response."
+}`;
+
+      const response = await ai.models.generateContent({
+        model: 'gemini-3.8-flash',
+        contents: prompt,
+        config: {
+          responseMimeType: 'application/json',
+          temperature: 0.4
+        }
+      });
+
+      const cleaned = cleanJsonResponse(response.text || '{}');
+      return res.json(JSON.parse(cleaned));
+    }
+  } catch (err: any) {
+    console.error('Mock interview error:', err);
+    return res.status(500).json({ error: 'Interview session error. Please try again.' });
+  }
+});
+
+// API Route: AI Cover Letter & Cold Outreach Generator
+app.post('/api/ai/cover-letter', async (req, res) => {
+  try {
+    const { company, role, studentProfile, keyRequirements } = req.body;
+
+    if (!ai) {
+      return res.json({
+        emailSubject: `Application: ${role} - ${studentProfile?.name || 'Candidate'}`,
+        coverLetter: `Dear Hiring Team at ${company},\n\nI am writing to express my enthusiastic interest in the ${role} position. As a ${studentProfile?.course || 'B.Tech'} student in ${studentProfile?.branch || 'Computer Science'}, I have developed strong practical skills in ${(studentProfile?.currentSkills || ['software engineering']).slice(0, 3).join(', ')}.\n\nMy hands-on experience building applied technical projects has prepared me to contribute directly to ${company}'s engineering objectives from day one. I would love the opportunity to discuss how my background aligns with your upcoming projects.\n\nSincerely,\n${studentProfile?.name || 'Applicant'}`,
+        linkedInDM: `Hi! I noticed the ${role} opening at ${company}. As a ${studentProfile?.branch || 'CS'} student specializing in ${(studentProfile?.currentSkills || ['software engineering']).slice(0, 2).join(', ')}, I’d love to learn more about the team's engineering challenges and share how my recent project work could support your goals. Best, ${studentProfile?.name || 'Candidate'}`
+      });
+    }
+
+    const prompt = `You are a career strategist. Write a high-converting, personalized internship cover letter and a concise LinkedIn recruiter DM for a university student.
+Target Company: ${company}
+Target Role: ${role}
+Candidate Profile:
+- Name: ${studentProfile?.name || 'Applicant'}
+- Degree & Major: ${studentProfile?.course || 'B.Tech'} in ${studentProfile?.branch || 'Computer Science'}
+- Key Skills: ${(studentProfile?.currentSkills || []).join(', ')}
+- Notable Projects: ${(studentProfile?.projects || []).join('; ')}
+- Preferred Industry: ${studentProfile?.preferredIndustry || 'Tech'}
+- Specific Requirements Mentioned: ${keyRequirements || 'Not specified'}
+
+Guidelines:
+- No generic clichés like "I am a passionate hard worker". Focus on concrete technologies, engineering curiosity, and proactive delivery.
+- Cover letter should be 180-220 words.
+- LinkedIn message should be strictly under 75 words.
+
+Return ONLY valid JSON:
+{
+  "emailSubject": "Compelling subject line with candidate name and role",
+  "coverLetter": "Full formatted text of the cover letter with paragraphs",
+  "linkedInDM": "Concise 60-75 word direct outreach message"
+}`;
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.8-flash',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+        temperature: 0.5
+      }
+    });
+
+    const cleaned = cleanJsonResponse(response.text || '{}');
+    return res.json(JSON.parse(cleaned));
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to generate outreach materials.' });
+  }
+});
+
+// API Route: AI Task Breakdown for Roadmap
+app.post('/api/ai/task-breakdown', async (req, res) => {
+  try {
+    const { taskTitle, targetRole, studentMajor } = req.body;
+
+    if (!ai) {
+      return res.json({
+        whyItMatters: `Mastering "${taskTitle}" is a core competency frequently evaluated during technical screenings for ${targetRole || 'engineering'} positions.`,
+        actionPlan: [
+          'Day 1: Read the official documentation and build a minimal hello-world prototype.',
+          'Day 2: Implement a core feature with error handling, test cases, and edge validation.',
+          'Day 3: Integrate with a database or frontend and push clean commits to GitHub.'
+        ],
+        miniProject: `Build a focused, standalone mini-tool demonstrating "${taskTitle}" and publish a clear README with architecture diagrams.`,
+        interviewQuestion: `Can you explain the primary architectural trade-offs when implementing ${taskTitle} in a production environment?`
+      });
+    }
+
+    const prompt = `You are a Senior Tech Lead and Mentor.
+Break down this learning roadmap task for a student aspiring to become a "${targetRole || 'Software Engineer'}" (Major: ${studentMajor || 'Computer Science'}).
+
+Task to Master: "${taskTitle}"
+
+Provide actionable, zero-fluff guidance.
+Return ONLY valid JSON:
+{
+  "whyItMatters": "1-2 sentences on why engineering managers look for this skill during technical interviews.",
+  "actionPlan": [
+    "Step 1 (Day 1-2): Specific concept to grasp and documentation to review",
+    "Step 2 (Day 3-4): Practical implementation milestone",
+    "Step 3 (Day 5): Verification, testing, and portfolio integration"
+  ],
+  "miniProject": "A concrete 1-day mini project to build to prove mastery",
+  "interviewQuestion": "A real technical interview question asked about this exact concept"
+}`;
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.8-flash',
+      contents: prompt,
+      config: {
+        responseMimeType: 'application/json',
+        temperature: 0.4
+      }
+    });
+
+    const cleaned = cleanJsonResponse(response.text || '{}');
+    return res.json(JSON.parse(cleaned));
+  } catch (err) {
+    return res.status(500).json({ error: 'Failed to break down task.' });
   }
 });
 

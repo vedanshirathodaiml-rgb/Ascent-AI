@@ -38,6 +38,7 @@ interface RoadmapViewProps {
   onOpenProfile: () => void;
   onAskAI: (initialQuestion: string) => void;
   onNavigateTab?: (tab: 'roadmap' | 'network' | 'internships' | 'progress') => void;
+  onExplainTask?: (taskTitle: string) => void;
 }
 
 const CATEGORY_COLORS: Record<TaskCategory, { bg: string; text: string; border: string }> = {
@@ -57,7 +58,8 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({
   onUpdateRoadmap,
   onOpenProfile,
   onAskAI,
-  onNavigateTab
+  onNavigateTab,
+  onExplainTask
 }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [expandedPhases, setExpandedPhases] = useState<Record<string, boolean>>({
@@ -221,11 +223,11 @@ ${p.tasks.map(t => `- [${t.completed ? 'x' : ' '}] ${t.title} (${t.category}, ~$
             <div className="space-y-4 max-w-2xl">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-mono-tag px-3 py-1 rounded-full bg-black/[0.04] text-[#1a1a1c] border border-black/[0.06] font-semibold">
-                  {profile.course} • {profile.branch}
+                  {profile.course && profile.branch ? `${profile.course} • ${profile.branch}` : 'Academic Profile Pending'}
                 </span>
                 <span className="font-mono-tag px-3 py-1 rounded-full bg-indigo-50 text-[#5c4ad1] border border-indigo-100 font-semibold flex items-center gap-1">
                   <Target className="w-3.5 h-3.5" />
-                  Target: {roadmap.targetRole}
+                  Target: {profile.targetRole || roadmap.targetRole || 'Not Selected Yet'}
                 </span>
                 <span className="font-mono-tag px-2.5 py-1 rounded-full bg-[#f8f7f4] text-[#66666e] border border-black/[0.06]">
                   ~{roadmap.estimatedTimeToReadyMonths} Months to Ready
@@ -235,12 +237,12 @@ ${p.tasks.map(t => `- [${t.completed ? 'x' : ' '}] ${t.title} (${t.category}, ~$
               <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold text-[#1a1a1c] tracking-tight leading-tight">
                 Roadmap to Become a{' '}
                 <span className="italic text-[#5c4ad1]">
-                  {roadmap.targetRole}
+                  {profile.targetRole || roadmap.targetRole || 'Software Professional'}
                 </span>
               </h1>
 
               <p className="text-sm sm:text-base text-[#66666e] leading-relaxed">
-                {roadmap.summary}
+                {roadmap.summary || 'Complete your student credentials to generate a customized learning curriculum.'}
               </p>
             </div>
 
@@ -530,7 +532,30 @@ ${p.tasks.map(t => `- [${t.completed ? 'x' : ' '}] ${t.title} (${t.category}, ~$
 
       {/* Phases Timeline & Task Cards */}
       <div className="space-y-6">
-        {roadmap.phases.map((phase, phaseIdx) => {
+        {roadmap.phases.length === 0 ? (
+          <div className="bg-white border border-[rgba(26,26,28,0.08)] rounded-3xl p-8 sm:p-12 text-center shadow-xs space-y-5">
+            <div className="w-16 h-16 rounded-2xl bg-[#5c4ad1]/10 text-[#5c4ad1] flex items-center justify-center mx-auto">
+              <Sparkles className="w-8 h-8" />
+            </div>
+            <div className="max-w-md mx-auto space-y-2">
+              <h3 className="font-serif text-2xl font-bold text-[#1a1a1c]">
+                Your Roadmap is Ready to Be Built
+              </h3>
+              <p className="text-xs sm:text-sm text-[#66666e] leading-relaxed">
+                As a new student, complete your academic details, technical skills, and target role in your profile. Ascent will synthesize your custom 4-phase career roadmap!
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={onOpenProfile}
+              className="btn-solid-editorial inline-flex items-center space-x-2 px-6 py-3 rounded-xl text-xs font-semibold shadow-xs"
+            >
+              <Sparkles className="w-4 h-4" />
+              <span>Fill My Information &amp; Generate Roadmap</span>
+            </button>
+          </div>
+        ) : (
+          roadmap.phases.map((phase, phaseIdx) => {
           const isExpanded = expandedPhases[phase.id] !== false;
           const phaseTasks = phase.tasks.filter(
             t => selectedCategory === 'All' || t.category === selectedCategory
@@ -689,6 +714,17 @@ ${p.tasks.map(t => `- [${t.completed ? 'x' : ' '}] ${t.title} (${t.category}, ~$
                               <Clock className="w-3 h-3 text-[#66666e]" />
                               ~{task.estHours}h
                             </span>
+                            {onExplainTask && (
+                              <button
+                                type="button"
+                                onClick={() => onExplainTask(task.title)}
+                                title="Get AI Concept Breakdown & Sprint Plan"
+                                className="px-2 py-1 rounded-md text-[10px] font-semibold text-[#5c4ad1] bg-[#5c4ad1]/10 hover:bg-[#5c4ad1] hover:text-white transition-all flex items-center space-x-1 shrink-0 cursor-pointer"
+                              >
+                                <Sparkles className="w-3 h-3" />
+                                <span className="hidden sm:inline">AI Guide</span>
+                              </button>
+                            )}
                             <button
                               onClick={() =>
                                 onAskAI(
@@ -793,7 +829,8 @@ ${p.tasks.map(t => `- [${t.completed ? 'x' : ' '}] ${t.title} (${t.category}, ~$
               )}
             </div>
           );
-        })}
+        })
+      )}
       </div>
     </div>
   );

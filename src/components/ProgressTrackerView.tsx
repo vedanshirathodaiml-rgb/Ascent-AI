@@ -123,7 +123,7 @@ Generated via Ascent Student Guidance Network
               Personal Progress &amp; Standing
             </h1>
             <p className="text-sm text-[#66666e] max-w-xl leading-relaxed">
-              {profile.course} in {profile.branch} {profile.college ? `• ${profile.college}` : ''} • Target: <span className="font-medium text-[#1a1a1c]">{profile.targetRole}</span>
+              {profile.course && profile.branch ? `${profile.course} in ${profile.branch}` : 'Academic Profile Pending'} {profile.college ? `• ${profile.college}` : ''} • Target: <span className="font-medium text-[#1a1a1c]">{profile.targetRole || 'Not Selected Yet'}</span>
             </p>
           </div>
 

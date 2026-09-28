@@ -291,7 +291,7 @@ export const InternshipsView: React.FC<InternshipsViewProps> = ({
                   </select>
                 </div>
 
-                <div className="flex items-center space-x-2">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={() => setSelectedInternshipForKit(internship)}
                     className="btn-outline-editorial px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center space-x-1"

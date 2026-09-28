@@ -164,6 +164,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'bg-[#5c4ad1] text-white border-[#5c4ad1] shadow-md shadow-[#5c4ad1]/20'
                   : 'bg-white hover:bg-black/[0.03] text-[#1a1a1c] border-black/[0.08]'
               }`}
+              title="Chat with your personal AI Career Mentor"
             >
               <Bot className={`w-3.5 h-3.5 ${isAIChatOpen ? 'text-white' : 'text-[#5c4ad1]'}`} />
               <span className="hidden sm:inline">AI Mentor</span>
@@ -182,7 +183,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <SlidersHorizontal className="w-3 h-3 text-[#66666e] group-hover:text-[#5c4ad1]" />
                 </div>
                 <div className="font-mono-tag text-[#66666e] text-[10px]">
-                  {profile.targetRole}
+                  {profile.targetRole || 'Set Up Profile →'}
                 </div>
               </div>
 

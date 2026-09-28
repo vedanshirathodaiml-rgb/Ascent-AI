@@ -230,3 +230,25 @@ function generateFallbackRoadmap(profile: Partial<StudentProfile>): CareerRoadma
     ]
   };
 }
+
+export interface TaskBreakdownResult {
+  whyItMatters: string;
+  actionPlan: string[];
+  miniProject: string;
+  interviewQuestion: string;
+}
+
+export async function breakdownTaskAPI(
+  taskTitle: string,
+  targetRole: string,
+  studentMajor: string
+): Promise<TaskBreakdownResult> {
+  const res = await fetch('/api/ai/task-breakdown', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ taskTitle, targetRole, studentMajor })
+  });
+  if (!res.ok) throw new Error('Failed to break down task');
+  return res.json();
+}
+
