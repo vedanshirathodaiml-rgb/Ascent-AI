@@ -9,13 +9,14 @@ import {
   Bell,
   Sun,
   Moon,
-  LogOut
+  LogOut,
+  Presentation
 } from 'lucide-react';
 import { StudentProfile } from '../types';
 
 interface NavbarProps {
-  activeTab: 'roadmap' | 'network' | 'internships' | 'progress';
-  setActiveTab: (tab: 'roadmap' | 'network' | 'internships' | 'progress') => void;
+  activeTab: 'roadmap' | 'network' | 'internships' | 'progress' | 'presentation';
+  setActiveTab: (tab: 'roadmap' | 'network' | 'internships' | 'progress' | 'presentation') => void;
   profile: StudentProfile;
   onOpenProfile: () => void;
   onToggleAIChat: () => void;
@@ -115,6 +116,19 @@ export const Navbar: React.FC<NavbarProps> = ({
               <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold border border-emerald-200">
                 {overallReadiness}%
               </span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab('presentation')}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all flex items-center space-x-1.5 border ${
+                activeTab === 'presentation'
+                  ? 'bg-amber-500 text-white border-amber-600 shadow-sm'
+                  : 'bg-amber-50/80 hover:bg-amber-100 text-amber-900 border-amber-200/80'
+              }`}
+              title="Hackathon Presentation Slide Deck"
+            >
+              <Presentation className="w-3.5 h-3.5 text-current" />
+              <span>Pitch Slide</span>
             </button>
           </nav>
 
@@ -247,6 +261,15 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <TrendingUp className="w-4 h-4" />
           <span>Track</span>
+        </button>
+        <button
+          onClick={() => setActiveTab('presentation')}
+          className={`flex flex-col items-center space-y-0.5 py-1 px-2 text-xs font-medium ${
+            activeTab === 'presentation' ? 'text-amber-600 font-semibold' : 'text-[#66666e]'
+          }`}
+        >
+          <Presentation className="w-4 h-4" />
+          <span>Slide</span>
         </button>
         {onLogout && (
           <button

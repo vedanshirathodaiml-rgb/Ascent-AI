@@ -5,6 +5,7 @@ import { RoadmapView } from './components/RoadmapView';
 import { NetworkingView } from './components/NetworkingView';
 import { InternshipsView } from './components/InternshipsView';
 import { ProgressTrackerView } from './components/ProgressTrackerView';
+import { TechnicalPresentationSlide } from './components/TechnicalPresentationSlide';
 import { MentorshipModal } from './components/MentorshipModal';
 import { AICareerChat } from './components/AICareerChat';
 import { NotificationCenter } from './components/NotificationCenter';
@@ -169,7 +170,7 @@ export default function App() {
   });
 
   // UI Navigation & Modals
-  const [activeTab, setActiveTab] = useState<'roadmap' | 'network' | 'internships' | 'progress'>('roadmap');
+  const [activeTab, setActiveTab] = useState<'roadmap' | 'network' | 'internships' | 'progress' | 'presentation'>('roadmap');
   const [isProfileModalOpen, setIsProfileModalOpen] = useState(false);
   const [isAIChatOpen, setIsAIChatOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
@@ -653,6 +654,10 @@ export default function App() {
             onNavigateTab={setActiveTab}
             onAskAI={handleAskAI}
           />
+        )}
+
+        {activeTab === 'presentation' && (
+          <TechnicalPresentationSlide />
         )}
       </main>
 
